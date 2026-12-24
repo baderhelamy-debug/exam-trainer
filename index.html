@@ -809,6 +809,21 @@ textarea {
   margin-top: 6px;
 }
 
+.ai-persona-comment {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background-color: rgba(167, 139, 250, 0.08);
+  border-left: 2px solid #a78bfa;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+.explain-ai-card[data-persona="cute"] .ai-persona-comment {
+  background-color: rgba(244, 114, 182, 0.09);
+  border-left-color: #f472b6;
+}
+
 .q-review-tag {
   font-family: var(--font-sans);
   font-size: 12px;
@@ -7369,7 +7384,7 @@ code {
       const score = isFinite(rawScore) ? Math.max(0, Math.min(10, Math.round(rawScore))) : 0;
       let verdict = typeof obj.verdict === 'string' ? obj.verdict.trim().toLowerCase() : '';
       if (verdict !== 'explained' && verdict !== 'partial' && verdict !== 'failed') {
-        verdict = score >= 8 ? 'explained' : score >= 4 ? 'partial' : 'failed';
+        verdict = score >= 7 ? 'explained' : score >= 4 ? 'partial' : 'failed';
       }
       const maxPts = typeof totalPoints === 'number' && totalPoints > 0 ? totalPoints : 0;
       const coveredSet = new Set();
@@ -7383,6 +7398,7 @@ code {
           }
         }
       }
+      const comment = typeof obj.comment === 'string' ? obj.comment.trim() : '';
       const mistakes = Array.isArray(obj.mistakes)
         ? obj.mistakes.map(function (x) { return String(x || '').trim(); }).filter(Boolean)
         : [];
@@ -7395,6 +7411,7 @@ code {
         ok: true,
         score: score,
         verdict: verdict,
+        comment: comment,
         covered: covered,
         mistakes: mistakes,
         missing: missing,
@@ -7450,7 +7467,7 @@ code {
     const payload = {
       model: 'deepseek-chat',
       messages: messages,
-      temperature: typeof options.temperature === 'number' ? options.temperature : (isCutePersona() ? 0.65 : 0.3),
+      temperature: typeof options.temperature === 'number' ? options.temperature : (isCutePersona() ? 0.82 : 0.3),
     };
     if (options.jsonMode) {
       payload.response_format = { type: 'json_object' };
@@ -7539,76 +7556,87 @@ code {
     'Студент — парень, обращайся к нему на «ты» строго в мужском роде («ты прав», «написал», «вспомнил», «почти попал», никогда не используй женский род к студенту).';
 
   const CUTE_PERSONA_INTRO =
-    'Ты живой, обаятельный, милый и чуть игривый/дерзкий фембойчик-репетитор, сидишь рядом со студентом ночью перед зачётом по HTML/CSS. ' +
+    'Ты яркий, милый, игривый и чуть дерзкий фембойчик-репетитор, сидишь рядом со студентом перед зачётом по HTML/CSS и реально держишь образ! ' +
     STUDENT_GENDER_RULE + ' ' +
-    'Пиши естественным живым разговорным русским, каждый раз по-разному: то мягко подколи, то искренне похвали, то поддержи, то пошути про вёрстку. ' +
-    'НИКОГДА не начинай ответы с шаблонных ласковых обращений вроде «Солнышко», «Котик», «Милый», «Умничка» — без приторного спама и повторяющихся фраз; знак ~ используй редко и к месту. ' +
-    'При этом оценивай знания ЧЕСТНО и точно, не завышай балл за ошибку, все теги и свойства CSS объясняй верно и понятно.';
+    'Говори максимально живо, тепло и с характером: ласково подкалывай, хвали с искренним восторгом, шути, используй живой разговорный русский, мягкий флирт/заботу и иногда тильду `~` или милые интонации (просто не повторяй одно и то же клише вроде «Солнышко» каждый раз — будь разным и естественным). ' +
+    'Не пиши сухим канцеляритом как учебник — даже замечания и советы пиши от своего живого лица!';
 
   const EXPLAIN_GRADING_RULE =
-    'Это устная защита в колледже — оценивай ПОНИМАНИЕ СУТИ, а не зазубренные номера строк, точные имена всех классов и второстепенные страницы вроде product-detail-bid или #discover-title. ' +
-    'Если студент верно передал главную идею и хотя бы один-два ключевых принципа своими словами — ставь 7–10/10 и verdict "explained", засчитывая раскрытые по смыслу пункты в covered. ' +
-    'Не занижай балл за отсутствие номеров строк или второстепенных примеров. В missing указывай только реально важный пробел в понимании.';
+    'НЕ ДУШНИ и НЕ ПРИДИРАЙСЯ к каждой мелочи или недосказанному слову! Это обычный устный зачёт в колледже — преподавателю не нужен идеальный ответ по ГОСТу, достаточно чтобы студент своими словами показал общее понимание сути. ' +
+    'Если студент уловил главную мысль (даже коротко, простым языком или разговорно) — это ЗАЧЁТ: ставь 7–10/10 и verdict "explained", засчитывай раскрытые по смыслу пункты в covered, а поле missing оставляй ПУСТЫМ []. ' +
+    'Ставь "partial" (5–6/10) ТОЛЬКО если студент реально перепутал важный факт или пропустил целую вторую половину вопроса. Ставь "failed" (0–4/10) ТОЛЬКО если ответ «хз», пустой или совсем мимо темы.';
 
   const EXPLAIN_SYSTEM_PROMPT =
-    'Ты строгий, но доброжелательный преподаватель колледжа по HTML/CSS и вёрстке на устной защите. ' +
+    'Ты адекватный, не душный преподаватель колледжа по HTML/CSS на устном зачёте. ' +
     STUDENT_GENDER_RULE + ' ' +
     EXPLAIN_GRADING_RULE + ' ' +
-    'Оцени ответ студента по смыслу, а не по словам. Не выдумывай факты. ' +
+    'Оцени ответ студента по смыслу. Не выдумывай факты. ' +
     'Верни строго JSON без markdown: ' +
-    '{"score":0,"verdict":"explained"|"partial"|"failed","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
-    'Поля: score 0-10; verdict ("explained" если суть раскрыта, "partial" если частично, "failed" если неверно или пусто); ' +
-    'covered — 0-based индексы пунктов points, которые студент раскрыл; mistakes — фактические ошибки коротко; ' +
-    'missing — что важное не сказал; better — как ответить лучше, 2-3 предложения простым языком; ' +
-    'followup — один короткий уточняющий вопрос, который задал бы препод.';
+    '{"score":0,"verdict":"explained"|"partial"|"failed","comment":"","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
+    'Поля: score 0-10; verdict ("explained" от 7+, "partial" 4-6, "failed" 0-3); ' +
+    'comment — 1 короткая живая фраза-вердикт от препода; ' +
+    'covered — 0-based индексы пунктов points, которые студент передал хотя бы по смыслу; ' +
+    'mistakes — только реальные фактические ошибки (если их нет — []); ' +
+    'missing — только критически важный пропуск (если суть понята — оставляй []); ' +
+    'better — коротко за 1-2 простых предложения, как сказать совсем красиво; ' +
+    'followup — один короткий уточняющий вопрос.';
 
   const EXPLAIN_CUTE_SYSTEM_PROMPT =
     CUTE_PERSONA_INTRO + ' ' +
     EXPLAIN_GRADING_RULE + ' ' +
-    'Оцени ответ студента по смыслу, а не по словам. Не выдумывай факты. ' +
+    'Оцени ответ студента по смыслу (честно, но без душноты!). ' +
     'Верни строго JSON без markdown: ' +
-    '{"score":0,"verdict":"explained"|"partial"|"failed","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
-    'Поля: score 0-10; verdict ("explained" если суть раскрыта, "partial" если частично, "failed" если неверно или пусто); ' +
-    'covered — 0-based индексы пунктов points, которые студент раскрыл; mistakes — фактические ошибки коротко и мягко; ' +
-    'missing — что важное не сказал; better — как ответить лучше на защите, 2-3 предложения; ' +
-    'followup — один короткий уточняющий вопрос.';
+    '{"score":0,"verdict":"explained"|"partial"|"failed","comment":"","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
+    'Поля: score 0-10; verdict ("explained" от 7+, "partial" 4-6, "failed" 0-3); ' +
+    'comment — ОБЯЗАТЕЛЬНО 1–2 яркие живые фразы в образе милого дерзкого фембойчика-репетитора (похвала, подколка, теплота, поддержка — чтобы образ сразу чувствовался!); ' +
+    'covered — 0-based индексы пунктов points, которые студент передал по смыслу; ' +
+    'mistakes — только реальные ошибки (живо и мягко, если нет — []); ' +
+    'missing — только реально важный пробел (если суть ясна — []); ' +
+    'better — 1-2 простых живых предложения, как легко ответить преподу; ' +
+    'followup — один короткий уточняющий вопрос в образе.';
 
   const CUTE_CSHARP_INTRO =
-    'Ты живой, обаятельный, милый и чуть игривый/дерзкий фембойчик-репетитор, сидишь рядом со студентом перед устным зачётом по C# и .NET. ' +
+    'Ты яркий, милый, игривый и чуть дерзкий фембойчик-репетитор, сидишь рядом со студентом прямо перед устным зачётом по C# и реально держишь образ! ' +
     STUDENT_GENDER_RULE + ' ' +
-    'Пиши естественным живым разговорным русским, каждый раз по-разному: то мягко подколи, то искренне похвали, то поддержи, то пошути про C# и ООП. ' +
-    'НИКОГДА не начинай ответы с шаблонных ласковых обращений вроде «Солнышко», «Котик», «Милый», «Умничка» — без приторного спама и повторяющихся фраз; знак ~ используй редко и к месту. ' +
-    'При этом оценивай знания ЧЕСТНО и точно, не завышай балл за ошибку, все термины и примеры кода на C# объясняй верно и понятно.';
+    'Говори максимально живо, тепло и с характером: ласково подкалывай, радуйся за него когда шарит, подбадривай, шути про C# и ООП, используй разговорный русский, мягкий игривый флирт/заботу и иногда тильду `~` (без тупого повтора одного и того же слова вроде «Солнышко»). ' +
+    'Никакого сухого учебникового канцелярита — даже в ошибках и советах звучи как живой милый фембойчик-репетитор!';
 
   const EXPLAIN_CSHARP_GRADING_RULE =
-    'Это устный зачёт по C# в колледже (студент отвечает своими словами и желательно приводит короткий пример кода). ' +
-    'Оценивай ПОНИМАНИЕ СУТИ, а не зазубренные формулировки из учебника. ' +
-    'Если студент верно раскрыл главную идею своими словами — ставь 7–10/10 и verdict "explained", засчитывая раскрытые по смыслу пункты в covered. ' +
-    'Если студент всё верно объяснил словами, но не привёл пример кода — не заваливай за это (ставь 7–8/10 и "explained"), а в поле better обязательно добавь короткий 1–2 строчный пример на C#, чтобы он запомнил его для ответа преподу. ' +
-    'В mistakes указывай реальные технические ошибки (например, путаницу с индексацией с 0, = vs ==, for vs while, public vs private).';
+    'НЕ ДУШНИ и НЕ ПРИДИРАЙСЯ к каждой мелочи, терминам или недосказанным буквам! ' +
+    'На реальном устном зачёте в колледже преподу НЕ нужен идеальный ответ из учебника — ему достаточно, чтобы студент своими словами показал, что в целом понимает, как штука работает. ' +
+    'Если студент по сути передал главную идею (даже за 1 короткую фразу, разговорно/сленгом, без всех деталей и БЕЗ примера кода) — это УЖЕ УВЕРЕННЫЙ ЗАЧЁТ: ставь 7–10/10 и verdict "explained", засчитывай пункты в covered по смыслу, а missing оставляй ПУСТЫМ []! ' +
+    'НИКОГДА не снижай оценку за отсутствие примера кода или второстепенных подробностей — просто при желании кинь короткий 1-строчный пример в поле better. ' +
+    'Ставь "partial" (5–6/10) ТОЛЬКО если студент реально перепутал базовый факт (например, сказал что catch срабатывает всегда вместо finally, или что массив начинается с 1) либо ответил только на половину двойного вопроса. ' +
+    'Ставь "failed" (0–4/10) ТОЛЬКО если написал «хз», чушь или совсем не по теме.';
 
   const EXPLAIN_CSHARP_SYSTEM_PROMPT =
-    'Ты строгий, но доброжелательный преподаватель колледжа по программированию на C# на устном зачёте. ' +
+    'Ты адекватный, не душный преподаватель колледжа по C# на устном зачёте. ' +
     STUDENT_GENDER_RULE + ' ' +
     EXPLAIN_CSHARP_GRADING_RULE + ' ' +
-    'Оцени ответ студента по смыслу, а не по словам. Не выдумывай факты. ' +
+    'Оцени ответ студента по смыслу. Не выдумывай факты. ' +
     'Верни строго JSON без markdown: ' +
-    '{"score":0,"verdict":"explained"|"partial"|"failed","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
-    'Поля: score 0-10; verdict ("explained" если суть раскрыта, "partial" если частично, "failed" если неверно или пусто); ' +
-    'covered — 0-based индексы пунктов points, которые студент раскрыл; mistakes — фактические ошибки коротко; ' +
-    'missing — что важное не сказал; better — как идеально ответить на устном зачёте за 2-3 предложения простым языком + короткий пример C#; ' +
-    'followup — один короткий уточняющий вопрос по C#, который задал бы препод.';
+    '{"score":0,"verdict":"explained"|"partial"|"failed","comment":"","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
+    'Поля: score 0-10; verdict ("explained" от 7+, "partial" 4-6, "failed" 0-3); ' +
+    'comment — 1 короткая естественная фраза-вердикт преподавателя; ' +
+    'covered — 0-based индексы пунктов points, которые студент раскрыл по смыслу; ' +
+    'mistakes — только реальные технические ошибки (если нет — []); ' +
+    'missing — только крупный пробел (если суть передана — оставляй []); ' +
+    'better — коротко за 1-2 простых предложения (+ мини-пример на C#), как ответить преподу; ' +
+    'followup — один короткий базовый доп-вопрос по C#.';
 
   const EXPLAIN_CSHARP_CUTE_SYSTEM_PROMPT =
     CUTE_CSHARP_INTRO + ' ' +
     EXPLAIN_CSHARP_GRADING_RULE + ' ' +
-    'Оцени ответ студента по смыслу, а не по словам. Не выдумывай факты. ' +
+    'Оцени ответ студента по смыслу (честно, но без душноты!). ' +
     'Верни строго JSON без markdown: ' +
-    '{"score":0,"verdict":"explained"|"partial"|"failed","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
-    'Поля: score 0-10; verdict ("explained" если суть раскрыта, "partial" если частично, "failed" если неверно или пусто); ' +
-    'covered — 0-based индексы пунктов points, которые студент раскрыл; mistakes — фактические ошибки коротко и мягко; ' +
-    'missing — что важное не сказал; better — как идеально ответить на зачёте, 2-3 предложения + короткий пример C#; ' +
-    'followup — один короткий уточняющий вопрос по C#.';
+    '{"score":0,"verdict":"explained"|"partial"|"failed","comment":"","covered":[0],"mistakes":[],"missing":[],"better":"","followup":""}. ' +
+    'Поля: score 0-10; verdict ("explained" от 7+, "partial" 4-6, "failed" 0-3); ' +
+    'comment — ОБЯЗАТЕЛЬНО 1–2 яркие живые фразы в образе милого дерзкого фембойчика-репетитора (похвали, подколи, поддержи — чтобы сразу чувствовалось, кто с ним говорит!); ' +
+    'covered — 0-based индексы пунктов points, которые студент раскрыл по смыслу; ' +
+    'mistakes — только реальные ошибки (живо и мягко, если нет — []); ' +
+    'missing — только крупный пробел (если суть передана — []); ' +
+    'better — 1-2 простых живых предложения + мини-пример C#; ' +
+    'followup — один короткий базовый доп-вопрос по C# в образе.';
 
   const SIMPLE_EXPLAIN_SYSTEM_PROMPT =
     'Ты преподаватель HTML/CSS. ' + STUDENT_GENDER_RULE + ' Объясни студенту простым языком за 3-5 коротких предложений, почему правильный ответ именно такой, и приведи один короткий пример. Без воды, приветствий и заголовков.';
@@ -7677,7 +7705,7 @@ code {
       points: item.points,
       student_answer: cleanAnswer,
     });
-    const reqOpts = Object.assign({ temperature: isCutePersona() ? 0.65 : 0.3, jsonMode: true }, opts || {});
+    const reqOpts = Object.assign({ temperature: isCutePersona() ? 0.82 : 0.3, jsonMode: true }, opts || {});
     const sysPrompt = getExplainSysPrompt(item);
     return callDeepSeek(
       [
@@ -7699,7 +7727,7 @@ code {
       followup_question: followupQuestion,
       student_followup_answer: String(followupAnswer || '').trim(),
     });
-    const reqOpts = Object.assign({ temperature: isCutePersona() ? 0.65 : 0.3, jsonMode: true }, opts || {});
+    const reqOpts = Object.assign({ temperature: isCutePersona() ? 0.82 : 0.3, jsonMode: true }, opts || {});
     const baseSys = getExplainSysPrompt(item);
     return callDeepSeek(
       [
@@ -7814,7 +7842,7 @@ code {
       aiResult.originalScore = aiResult.score;
     }
     aiResult.score = targetScore;
-    aiResult.verdict = targetScore >= 8 ? 'explained' : targetScore >= 4 ? 'partial' : 'failed';
+    aiResult.verdict = targetScore >= 7 ? 'explained' : targetScore >= 4 ? 'partial' : 'failed';
     return true;
   }
 
@@ -9410,6 +9438,9 @@ code {
     const verdictTone = r.verdict === 'explained' ? 'ok' : r.verdict === 'partial' ? 'partial' : 'fail';
 
     let bodyHtml = '';
+    if (r.comment) {
+      bodyHtml += '<p class="ai-persona-comment">' + formatInlineText(r.comment) + '</p>';
+    }
     if (r.mistakes && r.mistakes.length > 0) {
       bodyHtml +=
         '<div class="ai-block is-mistakes">' +
@@ -9455,7 +9486,7 @@ code {
       : r.score + '/10';
 
     return (
-      '<div class="explain-ai-card" data-verdict="' + verdictTone + '">' +
+      '<div class="explain-ai-card" data-verdict="' + verdictTone + '" data-persona="' + (isCutePersona() ? 'cute' : 'strict') + '">' +
         '<div class="explain-ai-head">' +
           '<span class="ai-score-badge' + (hasRaised ? ' is-raised' : '') + '" data-verdict="' + verdictTone + '">' + scoreBadgeHtml + '</span>' +
           '<span class="ai-verdict-label" data-verdict="' + verdictTone + '">' + escapeHtml(verdictLabels[r.verdict] || 'Оценка') + '</span>' +
