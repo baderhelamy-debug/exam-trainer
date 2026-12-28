@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>DiveSea — Памятка по коду</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #191f2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #edf1f7;
+      --muted: #9aa5b8;
+      --code: #93c5fd;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.13);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .count {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-btn.show { display: flex; }
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px max(40px, env(safe-area-inset-bottom));
+    }
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 2px 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-hdr:first-child { margin-top: 4px; }
+    .section-hdr h2 {
+      margin: 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .section-hdr span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .card.star {
+      border-color: rgba(251, 191, 36, 0.32);
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.05), var(--surface) 60%);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--code);
+      word-break: break-word;
+    }
+    .card.star .code { color: var(--gold); }
+    .where {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      max-width: 44%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .desc b { color: #fff; font-weight: 600; }
+    .hint {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hint strong { color: var(--green); font-weight: 500; }
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .footer-note {
+      margin-top: 28px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      font-size: 13.5px;
+      color: #d1fae5;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <h1>DiveSea — памятка по коду</h1>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="search-wrap">
+        <input id="search" class="search-input" type="search" placeholder="Поиск: grid, swap, :has, aria, flex, details..." autocomplete="off">
+        <button id="clear" class="clear-btn" type="button" aria-label="Очистить">&times;</button>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </header>
+
+  <main class="main" id="app"></main>
+
+  <script>
+    const CATS = [
+      { id: "all", label: "Всё" },
+      { id: "top", label: "Главное (30 сек)" },
+      { id: "tricks", label: "Трюки без JS/position" },
+      { id: "text", label: "Шрифты и цвета" },
+      { id: "box", label: "Размеры и рамки" },
+      { id: "layout", label: "Flex и Grid" },
+      { id: "fx", label: "Картинки и эффекты" },
+      { id: "sel", label: "Селекторы и @" },
+      { id: "html", label: "HTML и атрибуты" },
+      { id: "pages", label: "13 страниц" }
+    ];
+
+    const ITEMS = [
+      // ==================== ГЛАВНОЕ (30 СЕК) ====================
+      { cat: "top", star: true, code: "Общая архитектура DiveSea", where: "Весь проект",
+        desc: "<b>13 HTML-страниц</b> + <b>один общий файл style.css</b> (10 671 строка) + 12 локальных шрифтов .woff2 + картинки/SVG.",
+        hint: "<strong>Главная фишка:</strong> чистый HTML + CSS, вообще без JavaScript и вообще без position: absolute/relative/fixed." },
+      { cat: "top", star: true, code: "3 версии адаптива (@media)", where: "style.css",
+        desc: "Базовые стили — <b>Десктоп (1440px)</b>; внутри <code>@media (max-width: 1200px)</code> — <b>Планшет</b>; внутри <code>@media (max-width: 767px)</code> — <b>Мобилка</b>.",
+        hint: "<strong>Если спросят про размер CSS:</strong> потому что все 13 страниц и 3 адаптива лежат в одном файле без сборщиков и библиотек." },
+      { cat: "top", star: true, code: "Как наложены элементы без position?", where: "Весь CSS",
+        desc: "Через <b>CSS Grid: <code>grid-area: 1 / 1</code></b> — кладём два блока в одну и ту же клетку сетки, и они ложатся друг на друга.",
+        hint: "<strong>Где:</strong> таймер на фото NFT, цветное свечение под фото, бейдж +55 на авторах, модалка ставки." },
+      { cat: "top", star: true, code: "Как работает мобильный бургер без JS?", where: "header (все 13 стр.)",
+        desc: "Скрытый чекбокс <code>#menu-toggle</code> + иконка в <code>&lt;label for=\"menu-toggle\"&gt;</code> + правило <code>:checked ~ .header-menu</code>.",
+        hint: "<strong>Логика:</strong> клик по иконке ставит галочку в скрытый чекбокс → CSS показывает меню." },
+      { cat: "top", star: true, code: "Как работают тумблеры и выбор кошелька без JS?", where: "sell.html, choose-wallet.html",
+        desc: "Тоже через скрытый <code>&lt;input&gt;</code> (checkbox или radio) + <b><code>:checked +</code></b> (стилизует соседний блок сразу после него).",
+        hint: "<strong>Пример:</strong> переключил тумблер On Sale → ползунок сдвинулся и фон стал чёрным." },
+      { cat: "top", star: true, code: "Как работает FAQ-аккордеон без JS?", where: "home-extended.html",
+        desc: "Встроенные HTML-теги <b><code>&lt;details&gt;</code></b> (весь вопрос-ответ) и <b><code>&lt;summary&gt;</code></b> (заголовок, по которому кликают).",
+        hint: "<strong>Плюс:</strong> браузер сам открывает и закрывает ответ без единой строчки JS." },
+      { cat: "top", star: true, code: "Откуда шрифты и цвета?", where: "style.css (верх)",
+        desc: "Шрифты лежат <b>локально</b> в <code>assets/fonts/*.woff2</code> и подключены через <code>@font-face</code> (работает даже без интернета). Цвета и шрифты вынесены в переменные <code>:root { --... }</code>.",
+        hint: "<strong>Плюс:</strong> если поменять цвет в :root — он обновится сразу на всех 13 страницах." },
+      { cat: "top", star: true, code: "Как футер прижат к низу экрана?", where: ".page и .main",
+        desc: "<code>.page</code> — вертикальный флекс на всю высоту экрана (<code>min-height: 100vh</code>), а у <code>.main</code> стоит <code>flex: 1 0 auto</code> — он растягивается и толкает <code>&lt;footer&gt;</code> вниз.",
+        hint: "<strong>Зачем:</strong> даже на короткой странице футер не висит посередине экрана." },
+
+      // ==================== ТРЮКИ БЕЗ JS / POSITION ====================
+      { cat: "tricks", star: true, code: "grid-area: 1 / 1;", where: "Таймер, свечение, бейдж",
+        desc: "Кладёт несколько элементов в <b>одну и ту же ячейку сетки</b> (1-я строка, 1-й столбец) — они накладываются друг на друга.",
+        hint: "<strong>Замена:</strong> заменяет position: absolute. Потом двигаем через justify-self / align-self и margin." },
+      { cat: "tricks", star: true, code: ".menu-toggle:checked ~ .header-menu", where: "Мобильное меню",
+        desc: "Если скрытый чекбокс <code>.menu-toggle</code> отмечен галочкой (<code>:checked</code>), то стоящий ниже сосед (<code>~</code>) <code>.header-menu</code> становится видимым (<code>display: flex</code>).",
+        hint: "<strong>~ (тильда):</strong> любой сосед ниже на том же уровне вложенности." },
+      { cat: "tricks", star: true, code: ".sell-switch-input:checked + .sell-switch-track", where: "sell.html, choose-wallet.html",
+        desc: "Если чекбокс/радиокнопка выбрана, меняется стиль <b>следующего сразу за ним элемента</b> (<code>+</code>) — красит тумблер в чёрный или обводит выбранный кошелёк.",
+        hint: "<strong>+ (плюс):</strong> строго ближайший следующий сосед (в отличие от ~)." },
+      { cat: "tricks", star: true, code: ".nav:has(li:not(:nth-child(3)) .nav-link--active)", where: "style.css (шапка)",
+        desc: "<code>:has(...)</code> — селектор родителя («если внутри есть...»). Чуть сдвигает отступ <code>.nav</code> на 1px, когда активная ссылка стала жирнее (кроме 3-го пункта Sell).",
+        hint: "<strong>Зачем:</strong> чтобы пункты меню в шапке не дёргались на 1px при переходе между страницами." },
+      { cat: "tricks", star: true, code: "isolation: isolate;", where: "Карточки, аватарки",
+        desc: "Создаёт <b>отдельный слой наложения</b> (stacking context) без использования <code>position</code>.",
+        hint: "<strong>Где:</strong> чтобы аватарка автора (с отрицательным margin-top) или фото NFT гарантированно легли поверх баннера/свечения." },
+      { cat: "tricks", star: true, code: "filter: blur(42px); vs backdrop-filter: blur(2.36px);", where: "Hero-свечение и таймер",
+        desc: "<code>filter</code> размывает <b>сам элемент</b> (дубликат фотки превращается в цветное свечение под ней). <code>backdrop-filter</code> размывает <b>фон ЗА элементом</b> (эффект матового стекла у таймера).",
+        hint: "<strong>Ассоциация:</strong> backdrop = задний план (размывает то, что позади)." },
+      { cat: "tricks", star: true, code: "pointer-events: none;", where: ".glow-card-blur",
+        desc: "Делает элемент <b>«прозрачным» для кликов мышки</b> — клик проходит сквозь него на настоящую картинку/ссылку.",
+        hint: "<strong>Зачем:</strong> размытое свечение торчит вокруг карточки и не должно перехватывать клики." },
+      { cat: "tricks", star: true, code: "mask: radial-gradient(...);", where: "Спиннер загрузки (L960)",
+        desc: "Вырезает прозрачную дырку в центре круга, превращая круглый градиент в <b>кольцо-бублик</b>.",
+        hint: "<strong>-webkit-mask:</strong> то же самое с префиксом для Chrome/Safari." },
+      { cat: "tricks", star: true, code: ".sell-input-wrap:focus-within", where: "sell.html (форма)",
+        desc: "Срабатывает на <b>обёртке поля</b>, когда пользователь кликнул внутрь вложенного <code>&lt;input&gt;</code> — подсвечивает рамку всей коробки поля.",
+        hint: "<strong>Ассоциация:</strong> focus-within = «фокус где-то внутри меня»." },
+      { cat: "tricks", star: true, code: "margin-left: auto;", where: ".search-box в шапке",
+        desc: "Внутри <code>display: flex</code> забирает всё свободное место слева и <b>прижимает поиск и кнопку Connect Wallet к правому краю</b>.",
+        hint: "<strong>Классический флекс-трюк:</strong> auto-отступ съедает всю пустоту." },
+      { cat: "tricks", star: true, code: ".nft-card-img[src$=\"nft-sun-glass-1.jpg\"]", where: "Карточки NFT",
+        desc: "Выбирает конкретную картинку, у которой путь <code>src</code> <b>заканчивается на</b> (<code>$=</code>) указанное имя файла, чтобы подкадрировать её через <code>transform: scale()</code>.",
+        hint: "<strong>Знак $=:</strong> «оканчивается на…» (как $ = конец строки)." },
+      { cat: "tricks", star: true, code: "overflow-x: clip;", where: ".page, .hero",
+        desc: "Обрезает всё, что вылезает <b>по горизонтали</b> (декоративные точки/свечение), чтобы не появлялась нижняя полоса прокрутки.",
+        hint: "<strong>Чем лучше hidden:</strong> clip не создаёт скрытый скролл и не ломает макет." },
+
+      // ==================== ШРИФТЫ И ЦВЕТА ====================
+      { cat: "text", code: "@font-face { src: url(...); }", where: "style.css (L7–125)",
+        desc: "Подключает <b>локальный файл шрифта</b> (.woff2) из папки <code>assets/fonts/</code>, чтобы сайт работал со своими шрифтами даже без интернета.",
+        hint: "<strong>Всего:</strong> 12 файлов .woff2 (Poppins, Inter, Public Sans, Manrope, Outfit, Roboto и др.)." },
+      { cat: "text", code: "font-display: swap;", where: "Внутри @font-face",
+        desc: "Пока красивый шрифт грузится, браузер сразу показывает текст системным шрифтом, а когда догрузится — <b>подменяет</b> (swap).",
+        hint: "<strong>Зачем:</strong> чтобы не было пустого невидимого текста при загрузке." },
+      { cat: "text", code: "font-family: var(--font-primary);", where: "Везде",
+        desc: "Задаёт <b>название шрифта</b> (берёт его из переменной в <code>:root</code>, например Poppins с запасным Arial).",
+        hint: "<strong>Запасной шрифт:</strong> sans-serif = любой шрифт без засечек." },
+      { cat: "text", code: "font-size: 16px;", where: "Везде",
+        desc: "<b>Размер</b> шрифта в пикселях.",
+        hint: "<strong>База:</strong> 16px — стандартный размер обычного текста." },
+      { cat: "text", code: "font-weight: 600;", where: "Везде",
+        desc: "<b>Жирность</b> текста (weight = вес). 400 обычный, 500 средний, 600 полужирный, 700 жирный.",
+        hint: "<strong>Не путать:</strong> это именно толщина букв, а не ширина блока." },
+      { cat: "text", code: "font-style: normal;", where: "Внутри @font-face",
+        desc: "<b>Начертание</b>: <code>normal</code> = прямой текст (не курсив <code>italic</code>).",
+        hint: "<strong>В @font-face:</strong> уточняет, что этот файл — именно для прямого текста." },
+      { cat: "text", code: "line-height: 1.5;", where: "Везде",
+        desc: "<b>Межстрочный интервал</b> (высота строки). <code>1.5</code> = полтора размера шрифта (или задаётся в px).",
+        hint: "<strong>Зачем:</strong> чтобы строчки текста не слипались друг с другом." },
+      { cat: "text", code: "letter-spacing: -3px;", where: "Заголовки, кнопки",
+        desc: "<b>Расстояние между буквами</b>. Отрицательное чуть сжимает буквы (в крупных заголовках по макету), положительное — раздвигает.",
+        hint: "<strong>word-spacing:</strong> то же самое, только между словами." },
+      { cat: "text", code: "text-align: center;", where: "Заголовки, таблицы",
+        desc: "Выравнивание текста по горизонтали: <code>left</code>, <code>center</code>, <code>right</code>.",
+        hint: "" },
+      { cat: "text", code: "text-transform: uppercase;", where: "Меню, кнопки",
+        desc: "Меняет регистр букв: <code>uppercase</code> делает ВСЕ БУКВЫ ЗАГЛАВНЫМИ (даже если в HTML написано маленькими).",
+        hint: "<strong>Ещё бывает:</strong> capitalize (Каждое Слово С Большой)." },
+      { cat: "text", code: "white-space: nowrap;", where: "Ссылки меню, таймер",
+        desc: "<b>Запрещает перенос текста на новую строку</b> — текст всегда держится в одну строчку.",
+        hint: "<strong>Зачем:</strong> чтобы «Connect Wallet» или таймер не развалились на 2 строки." },
+      { cat: "text", code: "text-decoration: none;", where: "a (ссылки)",
+        desc: "Убирает стандартное синее <b>подчёркивание</b> у ссылок.",
+        hint: "" },
+      { cat: "text", code: "-webkit-font-smoothing: antialiased;", where: "body",
+        desc: "Включает <b>сглаживание шрифтов</b> (smooth = гладкий), чтобы буквы в Chrome/Safari выглядели ровнее и аккуратнее.",
+        hint: "<strong>-webkit-:</strong> префикс браузеров на движке Chrome/Safari." },
+      { cat: "text", code: ":root { --bg-page: #f9f9f9; } и var(--...)", where: "style.css (L128)",
+        desc: "<b>CSS-переменные</b>. В <code>:root</code> (корень документа) задаём всю палитру, шрифты и тени один раз, а ниже подставляем через <code>var(--имя)</code>.",
+        hint: "<strong>Удобство:</strong> поменял цвет в одном месте — обновилось везде." },
+      { cat: "text", code: "color / background-color / background", where: "Везде",
+        desc: "<code>color</code> — цвет текста; <code>background-color</code> — цвет заливки фона; <code>background</code> — сокращённая запись (цвет, градиент, картинка).",
+        hint: "<strong>color: inherit:</strong> взять цвет текста у родителя." },
+      { cat: "text", code: "opacity: 0.6;", where: "Свечение, приглушённые элементы",
+        desc: "<b>Прозрачность</b> всего элемента от <code>0</code> (полностью невидим) до <code>1</code> (полностью виден).",
+        hint: "<strong>0.6:</strong> виден на 60%." },
+      { cat: "text", code: "box-shadow: var(--shadow-card);", where: "Карточки, кнопки, модалка",
+        desc: "Добавляет <b>тень</b> блоку (сдвиг X, сдвиг Y, размытие, растяжение, цвет). Слово <code>inset</code> делает тень <b>внутри</b> блока (например, белая обводка аватарки).",
+        hint: "" },
+
+      // ==================== РАЗМЕРЫ И РАМКИ ====================
+      { cat: "box", star: true, code: "*, *::before, *::after { box-sizing: border-box; }", where: "style.css (L193)",
+        desc: "Включает <b>border-box</b> для всех элементов: <code>padding</code> и <code>border</code> входят <b>внутрь</b> заданной ширины/высоты, а не раздувают блок сверх неё.",
+        hint: "<strong>Пример:</strong> если width: 300px и padding: 20px — блок всё равно ровно 300px, а не 340px." },
+      { cat: "box", code: "width / height / min-* / max-*", where: "Везде",
+        desc: "Ширина и высота элемента. <code>max-width: 1440px</code> не даёт растянуться шире макета; <code>min-height: 100vh</code> — минимум на всю высоту окна браузера (100% viewport height).",
+        hint: "<strong>min-width: 0:</strong> в flex/grid разрешает блоку сжиматься меньше содержимого, чтобы не распирало." },
+      { cat: "box", code: "margin / margin-top / margin: 0 auto", where: "Везде",
+        desc: "<b>Внешние отступы</b> снаружи блока. <code>margin: 0 auto</code> центрирует блок по горизонтали (0 сверху/снизу, авто по бокам).",
+        hint: "<strong>Отрицательный margin-top:</strong> затягивает блок чуть вверх (так аватарка наезжает на баннер автора)." },
+      { cat: "box", code: "padding / padding: 0 96px", where: "Везде",
+        desc: "<b>Внутренние отступы</b> (воздух между рамкой блока и текстом внутри). Два числа: верх-низ / лево-право. Четыре числа: по часовой стрелке (верх, право, низ, лево).",
+        hint: "<strong>Контейнер:</strong> 1440px с боковыми padding 96px дают ровно 1248px контента." },
+      { cat: "box", code: "aspect-ratio: 1 / 1;", where: ".nft-card-media",
+        desc: "Задаёт <b>пропорцию сторон</b> блока — <code>1 / 1</code> делает его ровным квадратом при любой ширине.",
+        hint: "<strong>Плюс:</strong> на мобилке блок сузился — высота уменьшилась сама, квадрат сохранился." },
+      { cat: "box", code: "border / border-bottom / border-width", where: "Кнопки, разделители, инпуты",
+        desc: "<b>Рамка</b> вокруг блока (толщина, тип <code>solid</code>, цвет). <code>border-bottom</code> — полоска только снизу (как в таблице и под вкладками).",
+        hint: "" },
+      { cat: "box", code: "border-radius: 23.55px; / 50%;", where: "Карточки, кнопки, аватарки",
+        desc: "<b>Скругление углов</b>. <code>50%</code> (или <code>999px</code>) делает квадрат кругом (аватарки) или кнопкой-пилюлей.",
+        hint: "" },
+      { cat: "box", code: "overflow: hidden;", where: "Карточки, обложки",
+        desc: "<b>Обрезает</b> всё, что вылезает за границы блока (например, углы картинки внутри скруглённого <code>border-radius</code> или увеличенное фото при <code>scale</code>).",
+        hint: "" },
+      { cat: "box", code: "outline: none;", where: "Поля ввода",
+        desc: "Убирает стандартную синюю браузерную <b>внешнюю обводку</b> при клике в поле (у нас вместо неё красивая рамка через <code>:focus-within</code>).",
+        hint: "" },
+      { cat: "box", code: "border-collapse: collapse;", where: "stats.html (таблица)",
+        desc: "<b>Склеивает</b> соседние границы ячеек таблицы в одну тонкую линию (иначе между ячейками двойные рамки с щелями).",
+        hint: "" },
+
+      // ==================== FLEX И GRID ====================
+      { cat: "layout", code: "display: flex / grid / block / inline-flex / none", where: "Везде",
+        desc: "Как элемент ведёт себя в потоке: <code>flex</code> — выстраивает детей в 1 ряд/колонку; <code>grid</code> — двумерная сетка; <code>inline-flex</code> — флекс размером по содержимому; <code>none</code> — полностью прячет элемент.",
+        hint: "" },
+      { cat: "layout", code: "flex-direction: column / row;", where: "Флекс-контейнеры",
+        desc: "Направление флекса: <code>row</code> — в строку (по умолчанию), <code>column</code> — столбиком сверху вниз.",
+        hint: "" },
+      { cat: "layout", code: "justify-content / align-items", where: "Flex и Grid",
+        desc: "<code>justify-content</code> выравнивает детей <b>по главной оси</b> (например, <code>space-between</code> раскидывает по краям, <code>center</code> по центру). <code>align-items</code> — <b>поперёк</b> (например, выровнять иконку и текст по вертикальному центру).",
+        hint: "" },
+      { cat: "layout", code: "justify-self / align-self / justify-items", where: "Grid и Flex",
+        desc: "Выравнивание <b>одного конкретного элемента</b> внутри своей ячейки: <code>justify-self: end</code> — к правому краю, <code>align-self: start</code> — к верхнему.",
+        hint: "<strong>Где:</strong> так таймер прижат в правый верхний угол фото NFT." },
+      { cat: "layout", code: "gap / row-gap / column-gap", where: "Flex и Grid",
+        desc: "<b>Отступы между соседними элементами</b> внутри флекса или сетки (удобнее, чем лепить margin каждому элементу).",
+        hint: "<strong>gap: 67px 40px:</strong> 67px между строками, 40px между колонками." },
+      { cat: "layout", code: "flex: 1 0 auto; / flex-shrink: 0; / flex-basis: 100%;", where: "Шапка, .main, мобилка",
+        desc: "<code>flex: 1 0 auto</code> — расти и занимать всё свободное место. <code>flex-shrink: 0</code> — <b>запрещает сжиматься</b> (чтобы логотип или иконка не сплющились). <code>flex-basis: 100%</code> — занять всю ширину строки (перенестись на новую строку в мобильном меню).",
+        hint: "" },
+      { cat: "layout", code: "flex-wrap: wrap;", where: "Мобильная шапка, теги",
+        desc: "Разрешает элементам во флексе <b>переноситься на следующую строку</b>, если не влезают по ширине.",
+        hint: "<strong>В мобильной шапке:</strong> благодаря этому .header-menu выпадает строкой ниже логотипа и бургера." },
+      { cat: "layout", code: "grid-template-columns: repeat(4, minmax(0, 1fr));", where: ".nft-grid (сетка карточек)",
+        desc: "Делает <b>4 одинаковые колонки</b> по <code>1fr</code> (1 равная доля ширины). <code>minmax(0, 1fr)</code> — защита, чтобы длинное слово или картинка не раздули одну колонку шире остальных.",
+        hint: "<strong>На планшете/мобилке:</strong> просто меняется число колонок (например, на 2 или 1)." },
+      { cat: "layout", code: "grid-template-areas + grid-area: logo / nav / copy", where: "Футер (.footer)",
+        desc: "Именованные зоны сетки — рисуем раскладку футера словами, а элементам пишем <code>grid-area: logo</code>, <code>nav</code>, <code>divider</code>, <code>copy</code>, <code>socials</code>.",
+        hint: "<strong>Плюс на мобилке:</strong> просто меняем порядок слов в grid-template-areas — и блоки футера сами перестраиваются!" },
+      { cat: "layout", code: "order: -1 / 2;", where: "Адаптив (2 места)",
+        desc: "Меняет <b>визуальный порядок</b> элементов внутри flex/grid без правки HTML (например, на мобилке поменять местами 2 блока).",
+        hint: "" },
+      { cat: "layout", code: "z-index: 1;", where: "Таймер, модалка, слои",
+        desc: "Порядок <b>слоёв по глубине</b> — у кого число больше, тот лежит выше. Внутри <code>display: grid</code> и <code>flex</code> работает даже без <code>position</code>!",
+        hint: "" },
+
+      // ==================== КАРТИНКИ И ЭФФЕКТЫ ====================
+      { cat: "fx", code: "object-fit: cover;", where: "Все фото NFT и аватарки",
+        desc: "Картинка заполняет весь блок <b>без искажения пропорций</b> (не сплющивается — лишние края аккуратно обрезаются, как обои на телефоне).",
+        hint: "" },
+      { cat: "fx", code: "transform: translate(...) scale(...);", where: "Обложки, тумблер, эффекты",
+        desc: "Двигает (<code>translate</code>), масштабирует (<code>scale</code>) или крутит элемент, не ломая соседей. <code>translateZ(0)</code> включает аппаратное ускорение (GPU), чтобы сгладить наложение.",
+        hint: "<strong>Где:</strong> ползунок тумблера при :checked едет вправо через translateX(...)." },
+      { cat: "fx", code: "transition: color 0.2s ease;", where: "Кнопки, ссылки, тумблеры",
+        desc: "Делает <b>плавную анимацию</b> при смене свойства (например, при наведении <code>:hover</code> цвет меняется плавно за 0.2 секунды, а не резко).",
+        hint: "" },
+      { cat: "fx", code: "cursor: pointer;", where: "Кнопки, label, summary",
+        desc: "Меняет стрелку мыши на <b>руку-указатель</b>, чтобы было понятно, что на элемент можно кликнуть.",
+        hint: "" },
+      { cat: "fx", code: "appearance: none; (-webkit-/-moz-)", where: "Поиск, select, number input",
+        desc: "<b>Сбрасывает стандартный дизайн браузера</b> у элементов формы (убирает родные стрелки у выпадающего списка <code>&lt;select&gt;</code> и стрелочки вверх/вниз у <code>type=\"number\"</code>).",
+        hint: "<strong>Зачем:</strong> чтобы форма выглядела строго по макету во всех браузерах." },
+      { cat: "fx", code: "resize: none;", where: "sell.html (textarea)",
+        desc: "Запрещает пользователю <b>растягивать многострочное поле</b> <code>&lt;textarea&gt;</code> за правый нижний уголок, чтобы не сломать вёрстку.",
+        hint: "" },
+      { cat: "fx", code: "user-select: none;", where: "product-detail",
+        desc: "Запрещает случайно <b>выделять текст</b> синим при кликах.",
+        hint: "" },
+      { cat: "fx", code: "list-style: none;", where: "ul, ol (сброс)",
+        desc: "Убирает стандартные <b>чёрные точки и цифры</b> у списков (иначе они бы торчали у пунктов меню в шапке и футере).",
+        hint: "" },
+      { cat: "fx", code: "content: \"\";", where: "::before и ::after",
+        desc: "Обязательное свойство для псевдоэлементов <code>::before</code> / <code>::after</code> — без <code>content</code> они вообще не отображаются.",
+        hint: "<strong>Где:</strong> стрелочка в ссылке Explore All и белое колечко вокруг аватарок в таблице." },
+      { cat: "fx", code: "vertical-align: middle;", where: "stats.html (ячейки таблицы)",
+        desc: "Выравнивает содержимое ячейки таблицы <code>&lt;td&gt;</code> ровно по вертикальному центру.",
+        hint: "" },
+
+      // ==================== СЕЛЕКТОРЫ И @-ПРАВИЛА ====================
+      { cat: "sel", code: "@media (max-width: 1200px) / (max-width: 767px)", where: "Разделы 6 и 7 style.css",
+        desc: "<b>Медиа-запросы (адаптив)</b>: стили внутри скобок включаются только если ширина экрана меньше или равна 1200px (планшет) или 767px (телефон).",
+        hint: "" },
+      { cat: "sel", code: ":hover", where: "Ссылки, кнопки, карточки",
+        desc: "Стиль при <b>наведении курсора мышки</b> на элемент.",
+        hint: "" },
+      { cat: "sel", code: ":nth-child(N) и :nth-of-type(N)", where: "Меню, списки, карточки",
+        desc: "Выбирает <b>N-й элемент по счёту</b> среди соседей (например, <code>li:nth-child(2)</code> — второй пункт списка; <code>:first-child</code> — первый, <code>:last-child</code> — последний).",
+        hint: "<strong>Разница:</strong> nth-child считает всех детей подряд, nth-of-type — только теги того же типа." },
+      { cat: "sel", code: ":not(...)", where: ".nav:has(li:not(:nth-child(3))...)",
+        desc: "<b>Отрицание «кроме...»</b> — применяет правило ко всем элементам, которые НЕ подходят под условие внутри скобок.",
+        hint: "" },
+      { cat: "sel", code: "::before и ::after", where: "Стрелка, рамка аватара",
+        desc: "<b>Псевдоэлементы</b> — создают виртуальный декоративный блок прямо из CSS (в начале или в конце элемента), не засоряя HTML лишними <code>&lt;div&gt;</code>.",
+        hint: "" },
+      { cat: "sel", code: "::placeholder", where: "Поиск и форма Sell",
+        desc: "Задаёт цвет и шрифт <b>текста-подсказки</b> внутри пустого поля ввода (например, «Search Art Work / Creator»).",
+        hint: "" },
+      { cat: "sel", code: "::-webkit-details-marker / -search-cancel-button / -spin-button", where: "FAQ, поиск, числа",
+        desc: "Прячут стандартные системные иконки Chrome/Safari: <b>треугольник</b> у <code>&lt;summary&gt;</code>, <b>синий крестик</b> в поиске и <b>стрелки</b> в числовом поле.",
+        hint: "<strong>Зачем:</strong> чтобы вместо стандартных иконок браузера были красивые иконки из макета Figma." },
+      { cat: "sel", code: ".class vs #id vs tag vs .a--mod", where: "Весь проект",
+        desc: "Точка <code>.nav</code> — класс; решётка <code>#menu-toggle</code> — уникальный id; просто слово <code>body</code> — HTML-тег. Двойной дефис <code>.nav-link--active</code> — модификатор (подход БЭМ: та же ссылка, но в активном состоянии).",
+        hint: "" },
+
+      // ==================== HTML И АТРИБУТЫ ====================
+      { cat: "html", code: "<!DOCTYPE html>, <html lang=\"en\">, <meta charset=\"UTF-8\">", where: "Начало всех 13 файлов",
+        desc: "<code>DOCTYPE</code> включает современный HTML5; <code>lang=\"en\"</code> задаёт язык страницы (текст макета на английском); <code>UTF-8</code> — кодировка, чтобы не было кракозябр.",
+        hint: "" },
+      { cat: "html", code: "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">", where: "<head> всех 13 файлов",
+        desc: "Говорит телефону отображать страницу <b>по реальной ширине экрана</b> (без неё мобилка открывает мелкую десктопную копию, и <code>@media</code> не работает).",
+        hint: "" },
+      { cat: "html", code: "<header>, <main>, <footer>, <nav>, <section>, <article>, <aside>", where: "Семантика страниц",
+        desc: "<b>Семантические теги</b> (по смыслу, вместо кучи бессмысленных div): шапка, главный контент, подвал, навигация, крупный раздел, отдельная карточка NFT (<code>article</code>), боковая колонка (<code>aside</code>).",
+        hint: "<strong>Зачем:</strong> понятно поисковикам, скринридерам и другим разработчикам." },
+      { cat: "html", code: "<h1>, <h2>, <h3>, <p>, <strong>, <span>, <div>, <hr>", where: "Текст и структура",
+        desc: "<code>h1</code> — один главный заголовок страницы, <code>h2/h3</code> — подзаголовки; <code>p</code> — абзац; <code>strong</code> — важный жирный текст; <code>div</code> — блочная обёртка, <code>span</code> — строчная обёртка; <code>hr</code> — разделительная линия.",
+        hint: "" },
+      { cat: "html", code: "<ul>, <ol>, <li> и <dl>, <dt>, <dd>", where: "Меню, статистика, creators.html",
+        desc: "<code>ul/li</code> — список с точками (меню, статистика). <code>dl/dt/dd</code> — <b>список «параметр — значение»</b> (<code>dt</code> название, например «Items», <code>dd</code> значение «4.7K» в карточках авторов).",
+        hint: "<strong>Где dl:</strong> creators.html — красиво и семантично для цифр под автором." },
+      { cat: "html", code: "<details> и <summary>", where: "home-extended.html (FAQ)",
+        desc: "Встроенный <b>HTML-аккордеон без JS</b>: <code>&lt;details&gt;</code> — вся карточка вопроса, <code>&lt;summary&gt;</code> — видимый заголовок, клик по которому раскрывает ответ.",
+        hint: "" },
+      { cat: "html", code: "<table>, <thead>, <tbody>, <tr>, <th>, <td> + scope=\"col\"", where: "stats.html",
+        desc: "Таблица рейтинга коллекций: <code>thead</code> шапка, <code>tbody</code> тело, <code>tr</code> строка, <code>th</code> заголовок столбца (<code>scope=\"col\"</code> уточняет для доступности, что это заголовок колонки), <code>td</code> обычная ячейка.",
+        hint: "" },
+      { cat: "html", code: "<form action=\"...\" method=\"get\">, <input>, <label for>, <select>, <textarea>, <button>", where: "Поиск, sell.html, модалка",
+        desc: "<code>form</code> — форма отправки; <code>label for=\"X\"</code> привязывается к <code>input id=\"X\"</code> (клик по подписи фокусирует/переключает поле); <code>select/option</code> — выпадающий список; <code>textarea</code> — многострочный текст.",
+        hint: "<strong>type=\"button\":</strong> у кнопок слайдера, чтобы они случайно не отправляли форму." },
+      { cat: "html", code: "alt=\"...\" и пустой alt=\"\"", where: "Все <img> (607 шт.)",
+        desc: "Альтернативный текст картинки (если не загрузится и для скринридера). <b>Пустой <code>alt=\"\"</code></b> ставят на чисто декоративные иконки, чтобы скринридер их молча пропускал.",
+        hint: "<strong>width и height у img:</strong> сразу резервируют место, чтобы страница не прыгала при загрузке." },
+      { cat: "html", code: "aria-label, aria-hidden=\"true\", aria-current=\"page\", role=\"dialog\", aria-modal", where: "Доступность (a11y)",
+        desc: "Подсказки для программ чтения с экрана: <code>aria-label</code> — текстовое имя кнопки-иконки; <code>aria-hidden=\"true\"</code> — спрятать декор от скринридера; <code>aria-current=\"page\"</code> — текущая активная вкладка; <code>role=\"dialog\"</code> + <code>aria-modal=\"true\"</code> — модальное окно ставки.",
+        hint: "" },
+      { cat: "html", code: "tabindex=\"-1\"", where: "product-detail-bid, sell-active",
+        desc: "Исключает элемент из переключения клавишей <b>Tab</b> (ставится на скрытые мобильные дубликаты полей и фоновую страницу под модалкой).",
+        hint: "" },
+
+      // ==================== 13 СТРАНИЦ САЙТА ====================
+      { cat: "pages", code: "index.html", where: "Главная (V1)",
+        desc: "Основная главная: шапка, Hero с коллажем NFT, карусель Weekly Top NFT, таблица Top Collection, Explore Marketplace, блок Unleash, баннер Create & Sell NFTs, футер.",
+        hint: "" },
+      { cat: "pages", code: "home-extended.html", where: "Главная (расширенная)",
+        desc: "То же самое, что <code>index.html</code> + внизу добавлен блок <b>FAQs</b> (аккордеон на <code>&lt;details&gt;/&lt;summary&gt;</code>).",
+        hint: "" },
+      { cat: "pages", code: "discover.html", where: "Каталог NFT",
+        desc: "Страница поиска и просмотра всех NFT: кнопки фильтров (Category, Collection, Price) и сетка карточек <code>.nft-grid</code> (4 в ряд на ПК).",
+        hint: "" },
+      { cat: "pages", code: "creators.html", where: "Авторы",
+        desc: "Сетка карточек авторов: обложка-баннер, наложенная аватарка, статистика на <code>&lt;dl&gt;/&lt;dt&gt;/&lt;dd&gt;</code> и 3 мини-превью работ (на 3-м бейдж +55 через <code>grid-area: 1 / 1</code>).",
+        hint: "" },
+      { cat: "pages", code: "stats.html", where: "Статистика / рейтинг",
+        desc: "Страница с семантической таблицей <code>&lt;table&gt;</code> топ-коллекций (объём, 24h %, Floor Price, Owners, Items).",
+        hint: "" },
+      { cat: "pages", code: "product-detail.html / -v2.html / -bid.html", where: "Карточка NFT (3 вида)",
+        desc: "<b>product-detail</b> — обычная страница NFT; <b>v2</b> — с графиком истории ставок; <b>bid</b> — с открытым модальным окном «History of Bid / Your Bid» (<code>role=\"dialog\"</code>).",
+        hint: "" },
+      { cat: "pages", code: "profile-collection.html и profile-activity.html", where: "Профиль (2 вкладки)",
+        desc: "Профиль пользователя с обложкой, аватаркой, биографией и двумя вкладками-страницами: его коллекция карточек и лента активности (с <code>aria-current=\"page\"</code>).",
+        hint: "" },
+      { cat: "pages", code: "sell.html и sell-active.html", where: "Создание NFT (2 вида)",
+        desc: "Форма загрузки и публикации NFT (название, описание, роялти, размер, цена, загрузка файла + CSS-тумблеры на <code>:checked +</code>). <code>sell-active</code> — пример уже заполненной формы.",
+        hint: "" },
+      { cat: "pages", code: "choose-wallet.html", where: "Подключение кошелька",
+        desc: "Выбор криптокошелька (MetaMask, Trust Wallet и др.) на скрытых радиокнопках <code>input[type=\"radio\"]</code> + <code>:checked + .wallet-option-card</code>.",
+        hint: "" }
+    ];
+
+    let activeCat = "all";
+    const searchEl = document.getElementById("search");
+    const clearEl = document.getElementById("clear");
+    const chipsEl = document.getElementById("chips");
+    const appEl = document.getElementById("app");
+    const countEl = document.getElementById("count");
+
+    function renderChips() {
+      chipsEl.innerHTML = CATS.map(c =>
+        `<button class="chip ${c.id === activeCat ? "active" : ""}" data-cat="${c.id}" type="button">${c.label}</button>`
+      ).join("");
+    }
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      clearEl.classList.toggle("show", q.length > 0);
+
+      const filtered = ITEMS.filter(it => {
+        if (activeCat !== "all" && it.cat !== activeCat) return false;
+        if (!q) return true;
+        return (it.code + " " + it.where + " " + it.desc + " " + it.hint).toLowerCase().includes(q);
+      });
+
+      countEl.textContent = `${filtered.length} из ${ITEMS.length}`;
+
+      if (!filtered.length) {
+        appEl.innerHTML = `<div class="empty">Ничего не нашлось по «${searchEl.value.replace(/</g, "&lt;")}». Попробуй короче (например: grid, flex, aria).</div>`;
+        return;
+      }
+
+      const groups = activeCat === "all" && !q
+        ? CATS.filter(c => c.id !== "all")
+        : [{ id: "res", label: q ? `Результаты поиска` : CATS.find(c => c.id === activeCat).label }];
+
+      let html = "";
+      for (const g of groups) {
+        const list = g.id === "res" ? filtered : filtered.filter(i => i.cat === g.id);
+        if (!list.length) continue;
+        html += `<div class="section-hdr"><h2>${g.label}</h2><span>${list.length}</span></div><div class="list">`;
+        for (const it of list) {
+          html += `
+            <article class="card ${it.star ? "star" : ""}">
+              <div class="card-top">
+                <span class="code">${it.code.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
+                ${it.where ? `<span class="where">${it.where}</span>` : ""}
+              </div>
+              <p class="desc">${it.desc}</p>
+              ${it.hint ? `<p class="hint">${it.hint}</p>` : ""}
+            </article>`;
+        }
+        html += `</div>`;
+      }
+
+      html += `<div class="footer-note">💡 <b>Совет:</b> если куратор ткнёт в незнакомую мелочь — спокойно читай английское слово в лоб (<code>margin-top</code>, <code>border-radius</code>, <code>flex-wrap</code>) и опирайся на 3 главные фишки сверху: <b>чистый HTML+CSS без JS</b>, <b>наложения через grid-area: 1 / 1</b> и <b>адаптив на 3 ширины</b>.</div>`;
+      appEl.innerHTML = html;
+    }
+
+    chipsEl.addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      renderChips();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    searchEl.addEventListener("input", render);
+    clearEl.addEventListener("click", () => {
+      searchEl.value = "";
+      render();
+      searchEl.focus();
+    });
+
+    renderChips();
+    render();
+  </script>
+</body>
+</html>
