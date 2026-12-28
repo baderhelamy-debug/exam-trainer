@@ -568,6 +568,7 @@
     ];
 
     let activeCat = "all";
+    let offlineReady = false;
     const searchEl = document.getElementById("search");
     const clearEl = document.getElementById("clear");
     const chipsEl = document.getElementById("chips");
@@ -590,7 +591,7 @@
         return (it.code + " " + it.where + " " + it.desc + " " + it.hint).toLowerCase().includes(q);
       });
 
-      countEl.textContent = `${filtered.length} из ${ITEMS.length}`;
+      countEl.textContent = `${filtered.length} из ${ITEMS.length}` + (offlineReady ? " • офлайн ✓" : "");
 
       if (!filtered.length) {
         appEl.innerHTML = `<div class="empty">Ничего не нашлось по «${searchEl.value.replace(/</g, "&lt;")}». Попробуй короче (например: grid, flex, aria).</div>`;
@@ -642,6 +643,16 @@
 
     renderChips();
     render();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./divesea-sw.js', { scope: './' }).then(() => {
+        const markReady = () => {
+          if (!offlineReady) { offlineReady = true; render(); }
+        };
+        if (navigator.serviceWorker.controller) markReady();
+        navigator.serviceWorker.ready.then(markReady);
+      }).catch(() => {});
+    }
   </script>
 </body>
 </html>
