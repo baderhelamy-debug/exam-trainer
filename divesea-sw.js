@@ -1,4 +1,4 @@
-const CACHE = 'divesea-guide-v1';
+const CACHE = 'divesea-guide-v2';
 const ASSETS = ['./divesea.html', './divesea-sw.js'];
 
 self.addEventListener('install', (e) => {
@@ -15,17 +15,15 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.pathname.endsWith('/divesea.html') || url.pathname.endsWith('/divesea-sw.js')) {
+    // Network-first: when online, immediately pick up fresh updates; when offline, serve cache
     e.respondWith(
-      caches.match(e.request).then((cached) => {
-        const net = fetch(e.request).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, copy));
-          }
-          return res;
-        }).catch(() => cached);
-        return cached || net;
-      })
+      fetch(e.request).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
+        return res;
+      }).catch(() => caches.match(e.request))
     );
   }
 });
